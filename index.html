@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIP Quest - Das Makroökonomie-Spiel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .hidden-screen {
+            display: none !important;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 overflow-x-hidden">
+
+    <!-- Header (Shared) -->
+    <header id="main-header" class="hidden-screen fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md border-b border-slate-100 px-4 py-3">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div id="header-avatar" class="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center text-2xl border border-slate-200"></div>
+                <div>
+                    <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider leading-none mb-1">Spieler</p>
+                    <p id="header-name" class="text-sm font-extrabold text-indigo-950">---</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-50 px-4 py-2 rounded-2xl border border-indigo-100 flex items-center gap-2">
+                    <i class="fas fa-trophy text-indigo-600"></i>
+                    <span id="header-points" class="font-black text-indigo-700">0</span>
+                </div>
+                <button onclick="showScreen('menu-screen')" class="p-2 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors">
+                    <i class="fas fa-home text-slate-600"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Start Screen -->
+    <section id="start-screen" class="min-h-screen flex flex-col items-center justify-center p-6 text-center">
+        <div class="w-24 h-24 bg-indigo-600 rounded-[32px] flex items-center justify-center mb-8 shadow-2xl rotate-6">
+            <i class="fas fa-chart-line text-white text-4xl"></i>
+        </div>
+        <h1 class="text-6xl font-extrabold tracking-tighter text-indigo-950 mb-4">BIP QUEST</h1>
+        <p class="text-slate-500 font-medium mb-10 max-w-sm">Meistere die Makroökonomie in vier spannenden Levels.</p>
+        <button onclick="showScreen('setup-screen')" class="w-full max-w-xs py-5 bg-indigo-600 text-white font-black text-xl rounded-2xl hover:bg-indigo-700 shadow-xl transition-all active:scale-95">
+            PROFIL ERSTELLEN
+        </button>
+    </section>
+
+    <!-- Setup Screen -->
+    <section id="setup-screen" class="hidden-screen min-h-screen flex flex-col items-center justify-center p-6">
+        <div class="w-full max-w-md bg-white rounded-[40px] p-8 shadow-2xl border border-slate-50">
+            <h2 class="text-3xl font-black text-center mb-8">Dein Profil</h2>
+            <div class="space-y-8">
+                <div class="space-y-3">
+                    <label class="text-xs font-black uppercase text-slate-400 tracking-widest flex items-center gap-2">Name</label>
+                    <input id="input-name" type="text" placeholder="Wie heißt du?" 
+                           class="w-full p-4 bg-slate-50 rounded-2xl border-2 border-slate-100 focus:border-indigo-500 outline-none font-bold text-lg transition-all">
+                </div>
+                <div class="space-y-3">
+                    <label class="text-xs font-black uppercase text-slate-400 tracking-widest">Wähle dein Emoji</label>
+                    <div id="emoji-grid" class="grid grid-cols-5 gap-3"></div>
+                </div>
+                <button id="btn-start-game" disabled onclick="saveProfile()" class="w-full py-5 bg-indigo-600 text-white font-black text-xl rounded-2xl opacity-30 cursor-not-allowed transition-all">
+                    QUEST BEGINNEN
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Screen -->
+    <section id="menu-screen" class="hidden-screen pt-24 pb-12 px-6 max-w-5xl mx-auto">
+        <div class="mb-8">
+            <h2 class="text-3xl font-black text-indigo-950 italic">Wirtschafts-Training</h2>
+            <p class="text-slate-400 font-bold uppercase text-xs tracking-widest mt-1">Status: Bereit für die nächste Lektion</p>
+        </div>
+        <div id="levels-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- JS generated levels -->
+        </div>
+    </section>
+
+    <!-- Playing Screen -->
+    <section id="playing-screen" class="hidden-screen pt-32 pb-12 px-6 max-w-2xl mx-auto">
+        <div class="bg-white rounded-[40px] p-8 md:p-12 shadow-2xl relative overflow-hidden">
+            <div id="progress-bar" class="absolute top-0 left-0 h-2 bg-indigo-600 transition-all duration-500" style="width: 0%"></div>
+            
+            <div id="question-text" class="text-2xl font-extrabold text-indigo-950 mb-10 leading-snug"></div>
+
+            <div id="options-container" class="grid gap-4"></div>
+
+            <div id="feedback-area" class="hidden-screen mt-8">
+                <div id="feedback-card" class="p-6 rounded-3xl mb-6 text-center border-2">
+                    <div id="feedback-title" class="text-2xl font-black italic uppercase mb-2"></div>
+                    <p id="feedback-msg" class="text-slate-600 font-medium leading-relaxed"></p>
+                </div>
+                <button onclick="handleNextTask()" class="w-full py-5 bg-slate-900 text-white font-black rounded-2xl flex items-center justify-center gap-3">
+                    WEITER <i class="fas fa-chevron-right text-xs"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Level Clear Screen -->
+    <section id="clear-screen" class="hidden-screen flex flex-col items-center justify-center p-6 text-center min-h-screen">
+        <div class="w-24 h-24 bg-yellow-400 rounded-full flex items-center justify-center mb-8 shadow-2xl">
+            <i class="fas fa-trophy text-white text-4xl"></i>
+        </div>
+        <h2 class="text-5xl font-black text-indigo-950 mb-4 italic">LEVEL CLEAR!</h2>
+        <p class="text-slate-500 mb-10 font-bold">Wissen erfolgreich gefestigt.</p>
+        <button onclick="showScreen('menu-screen')" class="w-full max-w-xs py-5 bg-indigo-600 text-white font-black text-xl rounded-2xl hover:bg-indigo-700 shadow-xl transition-all">
+            ZURÜCK ZUR ÜBERSICHT
+        </button>
+    </section>
+
+    <script>
+        // --- DATA ---
+        const EMOJI_AVATARS = ["👨‍💼", "👩‍💼", "🚀", "📈", "💎", "💰", "🤖", "🌟", "🌍", "📊"];
+        
+        const LEVELS = [
+            {
+                id: 1, title: "Level 1: BIP Grundlagen", desc: "Inland vs. Ausland & Freizeit.", icon: "fa-map-marker-alt",
+                tasks: [
+                    { q: "Ein Unternehmen produziert in der Schweiz Fahrräder.", options: ["Zählt zum BIP", "Zählt nicht zum BIP"], correct: 0, exp: "Richtig! Produktion im Inland zählt." },
+                    { q: "Eine Mutter betreut ihr Kind unbezahlt zuhause.", options: ["Zählt zum BIP", "Zählt nicht zum BIP"], correct: 1, exp: "Genau. Unbezahlte Arbeit wird nicht erfasst." },
+                    { q: "Bezahlter Haarschnitt beim Coiffeur.", options: ["Zählt zum BIP", "Zählt nicht zum BIP"], correct: 0, exp: "Korrekt. Dienstleistungen sind Teil des BIP." }
+                ]
+            },
+            {
+                id: 2, title: "Level 2: Die 4 Säulen", desc: "Konsum, Investition, Staat & Nettoexporte.", icon: "fa-columns",
+                tasks: [
+                    { q: "Kauf eines Kühlschranks durch Haushalt.", options: ["Konsum", "Investitionen", "Staat", "Export"], correct: 0, exp: "Privater Konsum ist die größte Säule." },
+                    { q: "Bau einer neuen Fabrikhalle.", options: ["Konsum", "Investitionen", "Staat", "Export"], correct: 1, exp: "Fabriken zählen als Investitionen (I)." },
+                    { q: "Schulmöbel-Kauf durch den Staat.", options: ["Konsum", "Investitionen", "Staat", "Export"], correct: 2, exp: "Staatliche Käufe (G) zählen zum BIP." }
+                ]
+            },
+            {
+                id: 3, title: "Level 3: Berechnungen", desc: "Produktionswert und Vorleistungen.", icon: "fa-calculator",
+                tasks: [
+                    { q: "Produktionswert = 100, Vorleistungen = 40. BIP?", options: ["60", "140", "100"], correct: 0, exp: "100 minus 40 ergibt 60 (Wertschöpfung)." },
+                    { q: "Was zählt NICHT zum BIP?", options: ["Zwischenprodukte", "Exportierte Uhren", "Polizeigehälter"], correct: 0, exp: "Zwischenprodukte sind Vorleistungen und werden abgezogen." }
+                ]
+            },
+            {
+                id: 4, title: "Level 4: Reales BIP", desc: "Inflation und Preisbereinigung.", icon: "fa-balance-scale",
+                tasks: [
+                    { q: "Was misst das reale BIP?", options: ["Preise von heute", "Menge (preisbereinigt)", "Nur Geld"], correct: 1, exp: "Das reale BIP zeigt das tatsächliche Wachstum ohne Inflation." },
+                    { q: "Wozu dient der BIP-Deflator?", options: ["Steuerschätzung", "Preismessung", "Exportkontrolle"], correct: 1, exp: "Er zeigt die Preisänderung aller Güter an." }
+                ]
+            }
+        ];
+
+        // --- STATE ---
+        let player = { name: '', avatar: EMOJI_AVATARS[0], points: 0 };
+        let currentLevel = null;
+        let currentTaskIdx = 0;
+        let completedLevels = [];
+
+        // --- DOM ---
+        function showScreen(screenId) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden-screen'));
+            document.getElementById(screenId).classList.remove('hidden-screen');
+            
+            const header = document.getElementById('main-header');
+            if (['menu-screen', 'playing-screen', 'clear-screen'].includes(screenId)) {
+                header.classList.remove('hidden-screen');
+                updateHeader();
+            } else {
+                header.classList.add('hidden-screen');
+            }
+            if(screenId === 'menu-screen') renderLevels();
+        }
+
+        function initSetup() {
+            const grid = document.getElementById('emoji-grid');
+            EMOJI_AVATARS.forEach(emoji => {
+                const btn = document.createElement('button');
+                btn.className = "h-16 flex items-center justify-center text-3xl rounded-2xl border-2 transition-all bg-slate-50 border-transparent hover:border-slate-200";
+                btn.innerHTML = emoji;
+                btn.onclick = () => {
+                    player.avatar = emoji;
+                    document.querySelectorAll('#emoji-grid button').forEach(b => b.classList.remove('bg-indigo-50', 'border-indigo-500', 'scale-105'));
+                    btn.classList.add('bg-indigo-50', 'border-indigo-500', 'scale-105');
+                };
+                grid.appendChild(btn);
+            });
+            document.getElementById('input-name').oninput = (e) => {
+                player.name = e.target.value;
+                const startBtn = document.getElementById('btn-start-game');
+                startBtn.disabled = player.name.trim().length < 2;
+                startBtn.classList.toggle('opacity-30', startBtn.disabled);
+                startBtn.classList.toggle('cursor-not-allowed', startBtn.disabled);
+            };
+        }
+
+        function saveProfile() { showScreen('menu-screen'); }
+        function updateHeader() {
+            document.getElementById('header-name').innerText = player.name || 'Investor';
+            document.getElementById('header-avatar').innerText = player.avatar;
+            document.getElementById('header-points').innerText = player.points;
+        }
+
+        function renderLevels() {
+            const container = document.getElementById('levels-container');
+            container.innerHTML = '';
+            LEVELS.forEach((lvl, idx) => {
+                const isDone = completedLevels.includes(lvl.id);
+                const div = document.createElement('div');
+                div.className = `bg-white rounded-3xl p-6 border-2 shadow-sm flex flex-col transition-all ${isDone ? 'border-green-100 opacity-90' : 'border-slate-100'}`;
+                div.innerHTML = `
+                    <div class="mb-4 flex justify-between items-start">
+                        <div class="p-3 rounded-xl ${isDone ? 'bg-green-50' : 'bg-indigo-50'}">
+                            <i class="fas ${lvl.icon} ${isDone ? 'text-green-600' : 'text-indigo-600'} text-xl"></i>
+                        </div>
+                        ${isDone ? '<i class="fas fa-check-circle text-green-500 text-xl"></i>' : ''}
+                    </div>
+                    <h3 class="font-black text-lg mb-1">${lvl.title}</h3>
+                    <p class="text-xs text-slate-400 mb-6 flex-grow leading-relaxed">${lvl.desc}</p>
+                    <button onclick="startLevel(${idx})" class="w-full py-3 rounded-xl font-bold transition-all text-sm ${isDone ? 'bg-slate-50 text-slate-300' : 'bg-indigo-600 text-white hover:bg-indigo-700'}">
+                        ${isDone ? 'Wiederholen' : 'Starten'}
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function startLevel(idx) {
+            currentLevel = LEVELS[idx];
+            currentTaskIdx = 0;
+            showScreen('playing-screen');
+            renderTask();
+        }
+
+        function renderTask() {
+            const task = currentLevel.tasks[currentTaskIdx];
+            document.getElementById('progress-bar').style.width = `${(currentTaskIdx / currentLevel.tasks.length) * 100}%`;
+            document.getElementById('question-text').innerText = task.q;
+            document.getElementById('feedback-area').classList.add('hidden-screen');
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            container.classList.remove('hidden-screen');
+            task.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn p-6 text-left bg-slate-50 rounded-2xl font-bold border border-transparent shadow-sm transition-all hover:bg-indigo-600 hover:text-white";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(i);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(choice) {
+            const task = currentLevel.tasks[currentTaskIdx];
+            const isCorrect = choice === task.correct;
+            if(isCorrect) player.points += 50;
+            document.getElementById('options-container').classList.add('hidden-screen');
+            const fbArea = document.getElementById('feedback-area');
+            const fbCard = document.getElementById('feedback-card');
+            fbArea.classList.remove('hidden-screen');
+            document.getElementById('feedback-title').innerText = isCorrect ? 'Korrekt!' : 'Nicht ganz!';
+            document.getElementById('feedback-msg').innerText = task.exp;
+            fbCard.className = `p-6 rounded-3xl mb-6 text-center border-2 ${isCorrect ? 'bg-green-50 border-green-200 text-green-900' : 'bg-red-50 border-red-200 text-red-900'}`;
+            updateHeader();
+        }
+
+        function handleNextTask() {
+            currentTaskIdx++;
+            if(currentTaskIdx < currentLevel.tasks.length) renderTask();
+            else {
+                if(!completedLevels.includes(currentLevel.id)) completedLevels.push(currentLevel.id);
+                showScreen('clear-screen');
+            }
+        }
+
+        window.onload = initSetup;
+    </script>
+</body>
+</html>
